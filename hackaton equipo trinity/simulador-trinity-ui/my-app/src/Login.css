@@ -1,0 +1,131 @@
+/* Logo en la esquina inferior derecha */
+.tufuturo-bg-logo {
+  position: fixed;
+  right: 2vw;
+  bottom: 2vw;
+  width: 20vw;
+  max-width: 360px;
+  min-width: 60px;
+  opacity: 0.95;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Estilos para la pantalla de login, inspirados en el diseño de la imagen 'Ingreso.png' */
+.login-container {
+  min-height: 100vh;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(227, 232, 41);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  padding: 2.5rem 2rem 2rem 2rem;
+  width: 100%;
+  max-width: 370px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-logo {
+  width: 210px;
+  margin-bottom: 1.2rem;
+}
+
+.login-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  color: #1a237e;
+}
+
+.login-subtitle {
+  color: #5c6bc0;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+}
+
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-form label {
+  font-size: 0.98rem;
+  color: #283593;
+  margin-bottom: 0.2rem;
+  margin-top: 0.7rem;
+}
+
+.login-form input {
+  padding: 0.7rem 1rem;
+  border: 1.5px solid #c5cae9;
+  border-radius: 8px;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.login-form input:focus {
+  border-color: #3949ab;
+}
+
+.login-form input.invalid {
+  border-color: #e53935;
+}
+
+.error {
+  color: #e53935;
+  font-size: 0.85rem;
+  margin-bottom: 0.2rem;
+}
+
+.login-btn {
+  margin-top: 1.2rem;
+  padding: 0.8rem 0;
+  background: #0033A0;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-btn {
+  margin-top: 1.5rem;
+  padding: 0.7rem 0;
+  background: rgb(0, 51, 160);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-btn:disabled {
+  background: rgb(153, 178, 221);
+  color: #fff;
+  cursor: not-allowed;
+  box-shadow: none;
+}
