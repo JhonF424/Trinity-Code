@@ -1,7 +1,7 @@
-import Login from "./Login";
+import SimulatorForm from "./SimulatorForm";
 
 function App() {
-  return <Login />;
+  return <SimulatorForm />;
 }
 
 export default App;
