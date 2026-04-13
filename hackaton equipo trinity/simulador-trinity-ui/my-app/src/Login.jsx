@@ -3,14 +3,58 @@ import React, { useState } from "react";
 import "./Login.css";
 import LogoProte from "./assets/LogoProte.png";
 
-export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [touched, setTouched] = useState({ email: false, password: false });
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
-  const isEmailValid = email.includes("@") && email.length > 5;
+export default function Login() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [touched, setTouched] = useState({ username: false, password: false });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [loginResponse, setLoginResponse] = useState(null);
+
+  const isUsernameValid = username.trim().length >= 3;
   const isPasswordValid = password.length >= 6;
-  const isFormValid = isEmailValid && isPasswordValid;
+  const isFormValid = isUsernameValid && isPasswordValid;
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setTouched({ username: true, password: true });
+
+    if (!isFormValid || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+    setLoginResponse(null);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: username.trim(),
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(data.detail ?? "No fue posible iniciar sesion.");
+        return;
+      }
+
+      setLoginResponse(data);
+    } catch (error) {
+      setErrorMessage("No fue posible conectar con el backend. Verifica que el servidor este activo.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="login-container">
@@ -19,19 +63,19 @@ export default function Login() {
         <img src={LogoProte} alt="Logo Proteccion" className="login-logo" />
         {/* <h2 className="login-title">Bienvenido</h2> */}
         {/* <p className="login-subtitle">Inicia sesión para continuar</p> */}
-        <form className="login-form" autoComplete="off">
-          <label htmlFor="email">Correo electrónico</label>
+        <form className="login-form" autoComplete="off" onSubmit={handleSubmit}>
+          <label htmlFor="username">Usuario</label>
           <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            onBlur={() => setTouched(t => ({ ...t, email: true }))}
-            className={touched.email && !isEmailValid ? "invalid" : ""}
-            placeholder="usuario@correo.com"
+            id="username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            onBlur={() => setTouched((current) => ({ ...current, username: true }))}
+            className={touched.username && !isUsernameValid ? "invalid" : ""}
+            placeholder="Ingresa tu usuario"
           />
-          {touched.email && !isEmailValid && (
-            <span className="error">Correo inválido</span>
+          {touched.username && !isUsernameValid && (
+            <span className="error">Ingresa un usuario valido</span>
           )}
 
           <label htmlFor="password">Contraseña</label>
@@ -39,8 +83,8 @@ export default function Login() {
             id="password"
             type="password"
             value={password}
-            onChange={e => setPassword(e.target.value)}
-            onBlur={() => setTouched(t => ({ ...t, password: true }))}
+            onChange={(e) => setPassword(e.target.value)}
+            onBlur={() => setTouched((current) => ({ ...current, password: true }))}
             className={touched.password && !isPasswordValid ? "invalid" : ""}
             placeholder="••••••••"
           />
@@ -48,10 +92,24 @@ export default function Login() {
             <span className="error">Mínimo 6 caracteres</span>
           )}
 
-          <button type="button" className="login-btn" disabled={!isFormValid}>
-            Ingresar
+          {errorMessage && <div className="login-feedback login-feedback-error">{errorMessage}</div>}
+
+          {loginResponse && (
+            <div className="login-feedback login-feedback-success">
+              Autenticacion exitosa.
+            </div>
+          )}
+
+          <button type="submit" className="login-btn" disabled={!isFormValid || isSubmitting}>
+            {isSubmitting ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
+        {loginResponse && (
+          <section className="login-response" aria-live="polite">
+            <h3>Respuesta JSON</h3>
+            <pre>{JSON.stringify(loginResponse, null, 2)}</pre>
+          </section>
+        )}
         <div style={{ height: '2.4rem' }} />
         <div className="login-footer" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
           <a href="#" style={{ color: '#0033A0', textDecoration: 'underline', fontWeight: 600 }}>Crear cuenta</a>

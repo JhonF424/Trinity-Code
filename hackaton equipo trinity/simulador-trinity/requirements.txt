@@ -14,3 +14,6 @@ cryptography
 python-dotenv
 passlib[bcrypt]
 python-multipart
+mailtrap
+python-dotenv
+email-validator
