@@ -7,3 +7,10 @@ scipy
 yfinance
 httpx
 PyJWT
+sqlalchemy
+aiomysql
+pymysql
+cryptography
+python-dotenv
+passlib[bcrypt]
+python-multipart

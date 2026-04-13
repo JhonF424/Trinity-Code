@@ -1,13 +1,28 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import auth, simulation
+from app.database import engine, Base
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: Crear las tablas si no existen
+    async with engine.begin() as conn:
+        # En producción, usa Alembic para migraciones
+        # await conn.run_sync(Base.metadata.create_all)
+        pass
+    yield
+    # Shutdown
+    await engine.dispose()
 
 
 app = FastAPI(
     title="Simulador de riesgo Trinity",
     description="Simulador de perfiles de riesgo en portafolios de inversión de pensión voluntaria",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -26,3 +41,16 @@ app.include_router(simulation.router, prefix="/api/v1")
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/health/db")
+async def health_db():
+    """Verificar la conexión a la base de datos"""
+    from app.database import get_db
+    try:
+        async for db in get_db():
+            # Intentar ejecutar una consulta simple
+            result = await db.execute("SELECT 1")
+            return {"status": "ok", "database": "connected"}
+    except Exception as e:
+        return {"status": "error", "database": "disconnected", "error": str(e)}

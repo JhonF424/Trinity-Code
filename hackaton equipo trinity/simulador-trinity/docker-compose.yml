@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: trinity-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: trinity_root_2026
+      MYSQL_DATABASE: simulador_trinity
+      MYSQL_USER: trinity_user
+      MYSQL_PASSWORD: trinity_pass_2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - trinity-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    container_name: trinity-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: mysql+aiomysql://trinity_user:trinity_pass_2026@mysql:3306/simulador_trinity
+      SECRET_KEY: tu_clave_secreta_super_segura_cambiar_en_produccion
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - trinity-network
+    volumes:
+      - .:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  mysql_data:
+
+networks:
+  trinity-network:
+    driver: bridge
