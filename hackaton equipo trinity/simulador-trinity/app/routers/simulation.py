@@ -1,7 +1,15 @@
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.engine.simulation import PROFILE_ASSUMPTIONS, build_simulation
+from app.models.notificacion import (
+    SimulationNotificationRequest,
+    SimulationNotificationResponse,
+)
 from app.models.simulacion import SimulacionResponse
+from app.services.notification_service import (
+    NotificationConfigurationError,
+    send_simulation_summary_email,
+)
 
 
 router = APIRouter(prefix="/simulation", tags=["simulation"])
@@ -68,3 +76,25 @@ def estimate_simulation(
         annual_increase_pct=annual_increase,
         profile=normalized_profile,
     )
+
+
+@router.post(
+    "/notify",
+    response_model=SimulationNotificationResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def notify_simulation(
+    payload: SimulationNotificationRequest,
+) -> SimulationNotificationResponse:
+    try:
+        return send_simulation_summary_email(payload)
+    except NotificationConfigurationError as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(error),
+        ) from error
+    except Exception as error:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="No fue posible enviar la notificacion por correo.",
+        ) from error
