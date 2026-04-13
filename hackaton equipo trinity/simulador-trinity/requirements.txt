@@ -7,3 +7,6 @@ scipy
 yfinance
 httpx
 PyJWT
+mailtrap
+python-dotenv
+email-validator
