@@ -1,0 +1,253 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Dashboard – Pantalla de resultados de simulación
+   Paleta Protección: azul #0033A0 · amarillo #E3E829 / #FFF200
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Página ──────────────────────────────────────────────────────── */
+.dashboard-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f5f9;
+}
+
+/* ── Header amarillo ─────────────────────────────────────────────── */
+.dashboard-header {
+  background: #fff200;
+  padding: 28px 40px 24px;
+  border-radius: 0 0 24px 24px;
+}
+
+.dashboard-header-logo {
+  width: clamp(180px, 18vw, 260px);
+  height: auto;
+  display: block;
+}
+
+/* ── Contenido principal ─────────────────────────────────────────── */
+.dashboard-content {
+  flex: 1;
+  padding: 32px 40px 20px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Saludo ──────────────────────────────────────────────────────── */
+.dashboard-greeting {
+  margin: 0 0 28px;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #0033a0;
+  line-height: 1.2;
+}
+
+.dashboard-greeting span {
+  color: #0033a0;
+}
+
+/* ── Tarjetas de navegación (tabs) ───────────────────────────────── */
+.dashboard-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.dashboard-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px 20px;
+  border: 1.5px solid #dde1ee;
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  font-family: inherit;
+}
+
+.dashboard-tab:hover {
+  border-color: rgba(0, 51, 160, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 51, 160, 0.08);
+  transform: translateY(-2px);
+}
+
+.dashboard-tab.is-active {
+  background: #fff200;
+  border-color: #fff200;
+  box-shadow: 0 8px 28px rgba(227, 232, 41, 0.35);
+}
+
+/* ── Ícono circular en tab ───────────────────────────────────────── */
+.tab-icon-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #f4f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.tab-icon-circle.is-active {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.tab-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0033a0;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* ── Sección Resumen ─────────────────────────────────────────────── */
+.dashboard-summary {
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px 32px 32px;
+  box-shadow: 0 4px 20px rgba(0, 29, 102, 0.06);
+}
+
+.summary-title {
+  margin: 0 0 22px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0033a0;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-label {
+  font-size: 0.88rem;
+  color: #5c6070;
+  font-weight: 400;
+}
+
+.summary-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #171717;
+}
+
+.summary-value--big {
+  font-size: 1.35rem;
+  color: #0033a0;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+.dashboard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px 24px;
+  margin-top: auto;
+}
+
+.footer-classification {
+  font-size: 0.82rem;
+  color: #8b90a0;
+}
+
+.footer-logo {
+  width: clamp(140px, 14vw, 200px);
+  height: auto;
+  /* Necesitamos versión oscura/azul del logo; el blanco no se ve en fondo claro.
+     Usamos un filtro para oscurecerlo temporalmente hasta tener el asset correcto. */
+  filter: brightness(0) saturate(100%) invert(12%) sepia(82%) saturate(4430%)
+    hue-rotate(218deg) brightness(88%) contrast(104%);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Responsive
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 960px) {
+  .dashboard-header {
+    padding: 22px 24px 18px;
+  }
+
+  .dashboard-content {
+    padding: 24px 24px 16px;
+  }
+
+  .dashboard-tabs {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dashboard-tab {
+    flex-direction: row;
+    padding: 16px 20px;
+  }
+
+  .tab-icon-circle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tab-label {
+    text-align: left;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 16px;
+  }
+
+  .dashboard-footer {
+    padding: 16px 24px 20px;
+  }
+}
+
+@media (max-width: 580px) {
+  .dashboard-header {
+    padding: 18px 18px 14px;
+    border-radius: 0 0 16px 16px;
+  }
+
+  .dashboard-content {
+    padding: 18px 16px 12px;
+  }
+
+  .dashboard-greeting {
+    font-size: 1.35rem;
+    margin-bottom: 20px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 12px;
+  }
+
+  .summary-value--big {
+    font-size: 1.15rem;
+  }
+
+  .dashboard-summary {
+    padding: 20px 18px 24px;
+    border-radius: 14px;
+  }
+
+  .dashboard-footer {
+    flex-direction: column-reverse;
+    gap: 12px;
+    align-items: center;
+    text-align: center;
+    padding: 14px 16px 18px;
+  }
+}

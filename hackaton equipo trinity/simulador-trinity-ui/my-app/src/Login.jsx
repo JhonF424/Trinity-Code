@@ -1,11 +1,13 @@
 import TuFuturoAmarillo from "./assets/TuFuturoAmarillo.png";
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Login.css";
 import LogoProte from "./assets/LogoProte.png";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
 export default function Login() {
+  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [touched, setTouched] = useState({ username: false, password: false });
@@ -49,6 +51,8 @@ export default function Login() {
       }
 
       setLoginResponse(data);
+      // Navegar al simulador después de autenticación exitosa
+      setTimeout(() => navigate("/simulator"), 600);
     } catch (error) {
       setErrorMessage("No fue posible conectar con el backend. Verifica que el servidor este activo.");
     } finally {

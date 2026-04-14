@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./SimulatorForm.css";
 import LogoProte from "./assets/LogoProte.png";
 import TuFuturoBlanco from "./assets/TuFuturoBlanco.png";
@@ -6,6 +7,7 @@ import TuFuturoBlanco from "./assets/TuFuturoBlanco.png";
 const investmentProfiles = ["Conservador", "Moderado", "Agresivo"];
 
 export default function SimulatorForm() {
+  const navigate = useNavigate();
   const currentAgeId = useId();
   const retirementAgeId = useId();
   const monthlyContributionId = useId();
@@ -24,6 +26,10 @@ export default function SimulatorForm() {
       ...current,
       [field]: event.target.value,
     }));
+  };
+
+  const handleSimulate = () => {
+    navigate("/dashboard", { state: formData });
   };
 
   return (
@@ -113,7 +119,7 @@ export default function SimulatorForm() {
           </fieldset>
 
           <div className="simulator-actions">
-            <button type="button" className="simulate-button">
+            <button type="button" className="simulate-button" onClick={handleSimulate}>
               Simular escenario
             </button>
             <img
