@@ -6,7 +6,7 @@ import TuFuturoBlanco from "./assets/TuFuturoBlanco.png";
 const investmentProfiles = ["Conservador", "Moderado", "Agresivo"];
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
-export default function SimulatorForm() {
+export default function SimulatorForm({ authToken, onLogout }) {
   const currentAgeId = useId();
   const retirementAgeId = useId();
   const monthlyContributionId = useId();
@@ -50,7 +50,13 @@ export default function SimulatorForm() {
     });
 
     try {
-      const response = await fetch(`${API_BASE_URL}/simulation/estimate?${queryParams.toString()}`);
+      const response = await fetch(`${API_BASE_URL}/simulation/estimate?${queryParams.toString()}`, {
+        headers: authToken
+          ? {
+              Authorization: `Bearer ${authToken}`,
+            }
+          : undefined,
+      });
       const data = await response.json();
 
       if (!response.ok) {
@@ -71,6 +77,11 @@ export default function SimulatorForm() {
       <section className="simulator-card">
         <header className="simulator-header">
           <img src={LogoProte} alt="Proteccion" className="simulator-logo" />
+          <div className="simulator-toolbar">
+            <button type="button" className="simulator-logout-button" onClick={onLogout}>
+              Cerrar sesion
+            </button>
+          </div>
           <h1>Simula tu pensión voluntaria</h1>
           <p>Configura tus datos para estimar un escenario de ahorro alineado con tu perfil.</p>
         </header>
@@ -156,7 +167,7 @@ export default function SimulatorForm() {
 
           {simulationResponse && (
             <div className="simulator-feedback simulator-feedback-success">
-              Simulacion ejecutada correctamente.
+              Simulacion ejecutada correctamente y guardada en la base de datos.
             </div>
           )}
 

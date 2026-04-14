@@ -41,6 +41,26 @@
   margin-bottom: 18px;
 }
 
+.simulator-toolbar {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.simulator-logout-button {
+  border: 1px solid rgba(0, 51, 160, 0.16);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--proteccion-blue);
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.simulator-logout-button:hover {
+  box-shadow: 0 10px 22px rgba(0, 51, 160, 0.1);
+}
+
 .simulator-logo {
   width: clamp(160px, 16vw, 230px);
   height: auto;

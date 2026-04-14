@@ -85,5 +85,5 @@ ON DUPLICATE KEY UPDATE nombre=nombre;
 -- Usuario de prueba (contraseña: test123)
 -- Hash bcrypt de 'test123'
 INSERT INTO usuarios (email, nombre, hashed_password, is_active)
-VALUES ('test@trinity.com', 'Usuario de Prueba', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW4cXxu4L3oK', TRUE)
+VALUES ('test@trinity.com', 'Usuario de Prueba', '$2b$12$2XiXLONGGmWboGg3tUiOSuvlW9u2rHfv3Vx2IV54S/qHMLzVRTfea', TRUE)
 ON DUPLICATE KEY UPDATE email=email;

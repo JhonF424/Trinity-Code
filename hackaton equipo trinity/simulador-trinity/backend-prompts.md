@@ -14,3 +14,5 @@ Modelo: GPT 5.4 Prompt: Quiero utilizar este servicio para enviar notificaciones
 
 Modelo: GPT 5.4 Prompt: ayudame a Consumir el endpoint "simulacion" de mi backend, y traer los datos en JSON, conectandolo con el frontend, la pantalla: simulationForm
 
+(prompt seguido del prompt anterior) conecta el simulador con la BD y tambíen el login
+

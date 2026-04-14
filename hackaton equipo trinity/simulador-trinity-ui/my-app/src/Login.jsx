@@ -5,7 +5,7 @@ import LogoProte from "./assets/LogoProte.png";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
-export default function Login() {
+export default function Login({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [touched, setTouched] = useState({ username: false, password: false });
@@ -49,6 +49,7 @@ export default function Login() {
       }
 
       setLoginResponse(data);
+      onLogin?.(data.access_token);
     } catch (error) {
       setErrorMessage("No fue posible conectar con el backend. Verifica que el servidor este activo.");
     } finally {
@@ -72,7 +73,7 @@ export default function Login() {
             onChange={(e) => setUsername(e.target.value)}
             onBlur={() => setTouched((current) => ({ ...current, username: true }))}
             className={touched.username && !isUsernameValid ? "invalid" : ""}
-            placeholder="Ingresa tu usuario"
+            placeholder="Ingresa tu correo o nombre"
           />
           {touched.username && !isUsernameValid && (
             <span className="error">Ingresa un usuario valido</span>
