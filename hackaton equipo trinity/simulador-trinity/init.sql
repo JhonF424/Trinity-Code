@@ -6,13 +6,20 @@ USE simulador_trinity;
 -- Tabla de usuarios
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    nombre VARCHAR(255) NOT NULL,
-    hashed_password VARCHAR(255) NOT NULL,
+    tipoDocumento VARCHAR(50) NOT NULL,
+    numeroDocumento VARCHAR(20) NOT NULL,
+    nombres VARCHAR(255) NOT NULL,
+    apellidos VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    hashed_password VARCHAR(255) NOT NULL, -- Longitud suficiente para el hash de bcrypt
     is_active BOOLEAN DEFAULT TRUE,
+    aceptoTerminos BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_email (email)
+
+    -- Índices de unicidad para evitar duplicados (Utilizados por la lógica de register.py)
+    UNIQUE INDEX idx_email (email),
+    UNIQUE INDEX idx_numero_documento (numeroDocumento)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tabla de perfiles de inversión
