@@ -4,6 +4,7 @@ import LogoProte from "./assets/LogoProte.png";
 import TuFuturoBlanco from "./assets/TuFuturoBlanco.png";
 
 const investmentProfiles = ["Conservador", "Moderado", "Agresivo"];
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
 export default function SimulatorForm() {
   const currentAgeId = useId();
@@ -18,12 +19,51 @@ export default function SimulatorForm() {
     annualIncrease: 0,
     profile: "Moderado",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [simulationResponse, setSimulationResponse] = useState(null);
 
   const handleChange = (field) => (event) => {
     setFormData((current) => ({
       ...current,
       [field]: event.target.value,
     }));
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+    setSimulationResponse(null);
+
+    const queryParams = new URLSearchParams({
+      currentAge: formData.currentAge,
+      retirementAge: formData.retirementAge,
+      monthlyContribution: formData.monthlyContribution,
+      annualIncrease: String(formData.annualIncrease),
+      profile: formData.profile,
+    });
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/simulation/estimate?${queryParams.toString()}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(data.detail ?? "No fue posible ejecutar la simulacion.");
+        return;
+      }
+
+      setSimulationResponse(data);
+    } catch {
+      setErrorMessage("No fue posible conectar con el backend. Verifica que el servidor este activo.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -35,7 +75,7 @@ export default function SimulatorForm() {
           <p>Configura tus datos para estimar un escenario de ahorro alineado con tu perfil.</p>
         </header>
 
-        <form className="simulator-form">
+        <form className="simulator-form" onSubmit={handleSubmit}>
           <div className="simulator-grid">
             <label className="field-group" htmlFor={currentAgeId}>
               <span>Edad actual</span>
@@ -112,9 +152,17 @@ export default function SimulatorForm() {
             </div>
           </fieldset>
 
+          {errorMessage && <div className="simulator-feedback simulator-feedback-error">{errorMessage}</div>}
+
+          {simulationResponse && (
+            <div className="simulator-feedback simulator-feedback-success">
+              Simulacion ejecutada correctamente.
+            </div>
+          )}
+
           <div className="simulator-actions">
-            <button type="button" className="simulate-button">
-              Simular escenario
+            <button type="submit" className="simulate-button" disabled={isSubmitting}>
+              {isSubmitting ? "Simulando..." : "Simular escenario"}
             </button>
             <img
               src={TuFuturoBlanco}
@@ -122,6 +170,13 @@ export default function SimulatorForm() {
               className="simulator-actions-logo"
             />
           </div>
+
+          {simulationResponse && (
+            <section className="simulation-response" aria-live="polite">
+              <h2>Respuesta JSON</h2>
+              <pre>{JSON.stringify(simulationResponse, null, 2)}</pre>
+            </section>
+          )}
         </form>
       </section>
     </main>

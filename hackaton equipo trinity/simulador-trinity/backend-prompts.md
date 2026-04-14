@@ -12,3 +12,5 @@ Modelo: GPT 5.4 Prompt: Quiero utilizar este servicio para enviar notificaciones
 
 (prompt seguido del prompt anterior) si lo vamos a hacer con un HTML resumen, implementa la base con mailtrap con variables de entorno y el endpoint de envio, que quede listo para conectar con el frontend
 
+Modelo: GPT 5.4 Prompt: ayudame a Consumir el endpoint "simulacion" de mi backend, y traer los datos en JSON, conectandolo con el frontend, la pantalla: simulationForm
+
