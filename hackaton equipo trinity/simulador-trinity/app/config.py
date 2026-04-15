@@ -25,7 +25,7 @@ class Settings:
     def __init__(self) -> None:
         self.mailtrap_api_token = _get_env("MAILTRAP_API_TOKEN", "MAILTRAP_API_KEY")
         self.mailtrap_use_sandbox = _parse_bool(
-            os.getenv("MAILTRAP_USE_SANDBOX"), default=False
+            os.getenv("MAILTRAP_USE_SANDBOX"), default=True
         )
         self.mailtrap_inbox_id = _get_env("MAILTRAP_INBOX_ID")
         self.mailtrap_sender_email = _get_env("MAILTRAP_SENDER_EMAIL")

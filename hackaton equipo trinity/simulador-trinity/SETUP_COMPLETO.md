@@ -102,6 +102,23 @@ POST /api/v1/simulation/run
 POST /api/v1/simulation/notify
 ```
 
+## Configuracion de Mailtrap para sandbox
+
+Si no tienes dominio propio, deja Mailtrap en sandbox. Esa es ahora la configuracion por defecto del proyecto y redirige todos los correos al inbox de pruebas de Mailtrap.
+
+Configura estas variables en tu archivo `.env`:
+
+```bash
+MAILTRAP_API_TOKEN=tu_token_de_mailtrap
+# o MAILTRAP_API_KEY=tu_token_de_mailtrap
+MAILTRAP_USE_SANDBOX=true
+MAILTRAP_INBOX_ID=tu_inbox_id_de_mailtrap
+MAILTRAP_SENDER_EMAIL=sandbox@example.com
+MAILTRAP_SENDER_NAME=Simulador Trinity
+```
+
+Con esta configuracion el correo no se entrega al `recipient_email` real del payload; Mailtrap lo captura dentro del inbox sandbox.
+
 ## Configuracion de Mailtrap para entrega real
 
 El backend ya soporta Mailtrap tanto en sandbox como en entrega real. Si quieres que el correo llegue al destinatario indicado y no al inbox de pruebas, configura estas variables en tu archivo `.env`:
