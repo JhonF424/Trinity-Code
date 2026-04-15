@@ -28,6 +28,9 @@ AsyncSessionLocal = async_sessionmaker(
 # Base para los modelos
 Base = declarative_base()
 
+# Importa los modelos ORM para registrar mappers y relaciones en SQLAlchemy.
+import app.models  # noqa: E402,F401
+
 
 # Dependency para obtener la sesión de base de datos
 async def get_db():

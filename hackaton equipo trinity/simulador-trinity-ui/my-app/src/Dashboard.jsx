@@ -57,28 +57,35 @@ const PLACEHOLDER = {
 };
 
 /* ──────────────────────────────────────────────────────────────────── */
-export default function Dashboard() {
+export default function Dashboard({ onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  /* Datos que vienen del formulario (state de react-router) */
-  const formData = location.state ?? {};
+  /* Datos que vienen de SimulatorForm (state de react-router) */
+  const routeState = location.state ?? {};
+  const simulation = routeState.simulation;   // respuesta de la API
+  const formData = routeState.formData ?? {};  // datos del formulario
 
-  const aporteMensual =
-    formData.monthlyContribution
+  /* Si hay respuesta de la API, usar datos reales; si no, placeholders */
+  const aporteMensual = simulation
+    ? simulation.aporte_mensual
+    : formData.monthlyContribution
       ? Number(String(formData.monthlyContribution).replace(/[\s$.,]/g, ""))
       : PLACEHOLDER.aporteMensual;
 
-  const horizonte =
-    formData.retirementAge && formData.currentAge
-      ? Number(formData.retirementAge) - Number(formData.currentAge)
-      : PLACEHOLDER.horizonte;
+  const horizonte = simulation
+    ? simulation.horizonte_anios
+    : PLACEHOLDER.horizonte;
 
-  const perfil = formData.profile ?? PLACEHOLDER.perfil;
-  const nombre = formData.nombre ?? PLACEHOLDER.nombre;
+  const perfil = simulation
+    ? simulation.perfil.charAt(0).toUpperCase() + simulation.perfil.slice(1)
+    : formData.profile ?? PLACEHOLDER.perfil;
 
-  /* Valor final placeholder — cuando se conecte la API se usará la respuesta real */
-  const valorFinal = PLACEHOLDER.valorFinal;
+  const nombre = PLACEHOLDER.nombre;
+
+  const valorFinal = simulation
+    ? simulation.capital_proyectado
+    : PLACEHOLDER.valorFinal;
 
   return (
     <div className="dashboard-page">
@@ -106,7 +113,9 @@ export default function Dashboard() {
             <span className="tab-label">Simular mi pensión voluntaria</span>
           </button>
 
-          <button type="button" className="dashboard-tab">
+          <button type="button" className="dashboard-tab"
+            onClick={() => navigate("/compare", { state: { formData } })}
+          >
             <span className="tab-icon-circle">
               <ChartIcon />
             </span>

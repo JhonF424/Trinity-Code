@@ -13,7 +13,7 @@ pymysql
 cryptography
 python-dotenv
 passlib[bcrypt]
+bcrypt
 python-multipart
 mailtrap
-python-dotenv
 email-validator

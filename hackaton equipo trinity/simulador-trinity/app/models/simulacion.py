@@ -39,3 +39,24 @@ class SimulacionResponse(BaseModel):
     proyeccion_anual: List[ProyeccionAnual] = Field(
         ..., description="Detalle anual de aportes y saldo estimado"
     )
+
+
+class PerfilComparado(BaseModel):
+    perfil: str = Field(..., description="Nombre del perfil")
+    descripcion: str = Field(..., description="Descripcion del perfil")
+    rentabilidad_anual_pct: float = Field(..., description="Rentabilidad anual estimada")
+    riesgo_anual_pct: float = Field(..., description="Riesgo/volatilidad anual estimada")
+    capital_proyectado: float = Field(..., description="Capital proyectado al retiro")
+    total_aportado: float = Field(..., description="Suma total de aportes")
+    rendimiento_estimado: float = Field(..., description="Ganancia sobre los aportes")
+
+
+class ComparacionResponse(BaseModel):
+    edad_actual: int
+    edad_retiro: int
+    horizonte_anios: int
+    aporte_mensual: float
+    incremento_anual_aporte_pct: float
+    perfiles: List[PerfilComparado] = Field(
+        ..., description="Resultado de la simulacion para cada perfil"
+    )

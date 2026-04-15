@@ -3,15 +3,19 @@ import { useNavigate } from "react-router-dom";
 import "./SimulatorForm.css";
 import LogoProte from "./assets/LogoProte.png";
 import TuFuturoBlanco from "./assets/TuFuturoBlanco.png";
+import ModalDisclaimer from "./ModalDisclaimer";
 
 const investmentProfiles = ["Conservador", "Moderado", "Agresivo"];
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
-export default function SimulatorForm() {
+export default function SimulatorForm({ authToken, onLogout }) {
   const navigate = useNavigate();
   const currentAgeId = useId();
   const retirementAgeId = useId();
   const monthlyContributionId = useId();
   const annualIncreaseId = useId();
+
+  const [showDisclaimer, setShowDisclaimer] = useState(true);
 
   const [formData, setFormData] = useState({
     currentAge: "35",
@@ -20,6 +24,9 @@ export default function SimulatorForm() {
     annualIncrease: 0,
     profile: "Moderado",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [simulationResponse, setSimulationResponse] = useState(null);
 
   const handleChange = (field) => (event) => {
     setFormData((current) => ({
@@ -28,20 +35,66 @@ export default function SimulatorForm() {
     }));
   };
 
-  const handleSimulate = () => {
-    navigate("/dashboard", { state: formData });
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+    setSimulationResponse(null);
+
+    const queryParams = new URLSearchParams({
+      currentAge: formData.currentAge,
+      retirementAge: formData.retirementAge,
+      monthlyContribution: formData.monthlyContribution,
+      annualIncrease: String(formData.annualIncrease),
+      profile: formData.profile,
+    });
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/simulation/estimate?${queryParams.toString()}`, {
+        headers: authToken
+          ? {
+              Authorization: `Bearer ${authToken}`,
+            }
+          : undefined,
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(data.detail ?? "No fue posible ejecutar la simulacion.");
+        return;
+      }
+
+      setSimulationResponse(data);
+      // Navegar al dashboard con la respuesta de la API y los datos del formulario
+      navigate("/dashboard", { state: { simulation: data, formData } });
+    } catch {
+      setErrorMessage("No fue posible conectar con el backend. Verifica que el servidor este activo.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <main className="simulator-page">
+      <ModalDisclaimer isOpen={showDisclaimer} onClose={() => setShowDisclaimer(false)} />
       <section className="simulator-card">
         <header className="simulator-header">
           <img src={LogoProte} alt="Proteccion" className="simulator-logo" />
+          <div className="simulator-toolbar">
+            <button type="button" className="simulator-logout-button" onClick={onLogout}>
+              Cerrar sesion
+            </button>
+          </div>
           <h1>Simula tu pensión voluntaria</h1>
           <p>Configura tus datos para estimar un escenario de ahorro alineado con tu perfil.</p>
         </header>
 
-        <form className="simulator-form">
+        <form className="simulator-form" onSubmit={handleSubmit}>
           <div className="simulator-grid">
             <label className="field-group" htmlFor={currentAgeId}>
               <span>Edad actual</span>
@@ -118,9 +171,17 @@ export default function SimulatorForm() {
             </div>
           </fieldset>
 
+          {errorMessage && <div className="simulator-feedback simulator-feedback-error">{errorMessage}</div>}
+
+          {simulationResponse && (
+            <div className="simulator-feedback simulator-feedback-success">
+              Simulacion ejecutada correctamente y guardada en la base de datos.
+            </div>
+          )}
+
           <div className="simulator-actions">
-            <button type="button" className="simulate-button" onClick={handleSimulate}>
-              Simular escenario
+            <button type="submit" className="simulate-button" disabled={isSubmitting}>
+              {isSubmitting ? "Simulando..." : "Simular escenario"}
             </button>
             <img
               src={TuFuturoBlanco}
@@ -128,6 +189,13 @@ export default function SimulatorForm() {
               className="simulator-actions-logo"
             />
           </div>
+
+          {simulationResponse && (
+            <section className="simulation-response" aria-live="polite">
+              <h2>Respuesta JSON</h2>
+              <pre>{JSON.stringify(simulationResponse, null, 2)}</pre>
+            </section>
+          )}
         </form>
       </section>
     </main>
