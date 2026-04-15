@@ -15,6 +15,7 @@ from app.models.simulacion import ComparacionResponse, PerfilComparado, Simulaci
 from app.routers.auth import get_optional_current_user
 from app.services.notification_service import (
     NotificationConfigurationError,
+    NotificationDeliveryError,
     send_simulation_summary_email,
 )
 
@@ -211,6 +212,11 @@ def notify_simulation(
     except NotificationConfigurationError as error:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(error),
+        ) from error
+    except NotificationDeliveryError as error:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
             detail=str(error),
         ) from error
     except Exception as error:

@@ -97,7 +97,93 @@ POST /api/v1/auth/login
 
 # Simulación (tus routers existentes)
 POST /api/v1/simulation/run
+
+# Notificaciones por correo
+POST /api/v1/simulation/notify
 ```
+
+## Configuracion de Mailtrap para sandbox
+
+Si no tienes dominio propio, deja Mailtrap en sandbox. Esa es ahora la configuracion por defecto del proyecto y redirige todos los correos al inbox de pruebas de Mailtrap.
+
+Configura estas variables en tu archivo `.env`:
+
+```bash
+MAILTRAP_API_TOKEN=tu_token_de_mailtrap
+# o MAILTRAP_API_KEY=tu_token_de_mailtrap
+MAILTRAP_USE_SANDBOX=true
+MAILTRAP_INBOX_ID=tu_inbox_id_de_mailtrap
+MAILTRAP_SENDER_EMAIL=sandbox@example.com
+MAILTRAP_SENDER_NAME=Simulador Trinity
+```
+
+Con esta configuracion el correo no se entrega al `recipient_email` real del payload; Mailtrap lo captura dentro del inbox sandbox.
+
+## Configuracion de Mailtrap para entrega real
+
+El backend ya soporta Mailtrap tanto en sandbox como en entrega real. Si quieres que el correo llegue al destinatario indicado y no al inbox de pruebas, configura estas variables en tu archivo `.env`:
+
+```bash
+MAILTRAP_API_TOKEN=tu_token_de_email_sending
+# o MAILTRAP_API_KEY=tu_token_de_email_sending
+MAILTRAP_USE_SANDBOX=false
+MAILTRAP_SENDER_EMAIL=no-reply@tu-dominio-verificado.com
+MAILTRAP_SENDER_NAME=Simulador Trinity
+```
+
+`MAILTRAP_INBOX_ID` solo es obligatorio si activas sandbox.
+
+### Que debes ajustar en tu cuenta de Mailtrap
+
+1. Entra a Email Sending, no al producto Email Sandbox.
+2. Crea o usa un API token de Email Sending.
+3. Agrega y verifica un dominio de envio.
+4. Configura los registros DNS que Mailtrap te entregue para ese dominio.
+5. Espera a que el dominio quede en estado verificado.
+6. Usa como `MAILTRAP_SENDER_EMAIL` una direccion perteneciente a ese dominio verificado.
+
+Si no completas esos pasos, Mailtrap no entregara correos reales aunque el endpoint responda correctamente a nivel de codigo.
+
+Despues de cambiar el archivo `.env`, reinicia el backend para asegurar que tome la configuracion nueva.
+
+### Prueba del endpoint
+
+Ejemplo de payload para `POST /api/v1/simulation/notify`:
+
+```json
+{
+   "recipient_email": "destinatario@correo.com",
+   "recipient_name": "Cliente Demo",
+   "subject": "Resumen de simulacion",
+   "message": "Adjunto el resumen de tu escenario proyectado.",
+   "simulation": {
+      "perfil": "moderado",
+      "descripcion_perfil": "Perfil balanceado entre riesgo y retorno.",
+      "edad_actual": 30,
+      "edad_retiro": 60,
+      "horizonte_anios": 30,
+      "aporte_mensual": 500000,
+      "incremento_anual_aporte_pct": 0,
+      "rentabilidad_estimada_anual_pct": 6.5,
+      "riesgo_estimado_anual_pct": 8.2,
+      "capital_proyectado": 650000000,
+      "total_aportado": 180000000,
+      "rendimiento_estimado": 470000000,
+      "proyeccion_anual": [
+         {
+            "anio": 1,
+            "edad": 31,
+            "aporte_anual": 6000000,
+            "saldo_estimado": 6390000
+         }
+      ]
+   }
+}
+```
+
+Con `MAILTRAP_USE_SANDBOX=false`, el correo se enviara al `recipient_email` del payload. Con `MAILTRAP_USE_SANDBOX=true`, el correo se redirige al inbox sandbox configurado.
+
+Si Mailtrap rechaza el envio por token, dominio o permisos, el endpoint ahora devolvera el detalle del proveedor para que puedas corregir la configuracion sin depender de logs internos.
 
 ## 💡 Cómo Usar la BD en tus Routers
 
