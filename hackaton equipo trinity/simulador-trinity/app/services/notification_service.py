@@ -1,3 +1,4 @@
+from email.utils import parseaddr
 from html import escape
 
 import mailtrap as mt
@@ -11,6 +12,13 @@ from app.models.notificacion import (
 
 class NotificationConfigurationError(RuntimeError):
     pass
+
+
+class NotificationDeliveryError(RuntimeError):
+    pass
+
+
+_PLACEHOLDER_SENDER_DOMAINS = {"example.com", "tu-dominio-verificado.com"}
 
 
 def _format_currency(value: float) -> str:
@@ -146,6 +154,25 @@ def _normalize_provider_response(response: object) -> dict[str, object]:
     return {"detail": str(response)}
 
 
+def _validate_sender_email_configuration(settings: object) -> None:
+    _, sender_email = parseaddr(getattr(settings, "mailtrap_sender_email", ""))
+    if not sender_email or "@" not in sender_email:
+        raise NotificationConfigurationError(
+            "MAILTRAP_SENDER_EMAIL no es un correo valido. Usa una direccion real "
+            "del dominio configurado en Mailtrap Email Sending."
+        )
+
+    if getattr(settings, "mailtrap_use_sandbox", False):
+        return
+
+    sender_domain = sender_email.rsplit("@", 1)[1].lower()
+    if sender_domain in _PLACEHOLDER_SENDER_DOMAINS:
+        raise NotificationConfigurationError(
+            "MAILTRAP_SENDER_EMAIL sigue usando un dominio de ejemplo. Para entrega "
+            "real debes usar una direccion perteneciente a tu dominio verificado en Mailtrap."
+        )
+
+
 def send_simulation_summary_email(
     request: SimulationNotificationRequest,
 ) -> SimulationNotificationResponse:
@@ -154,14 +181,21 @@ def send_simulation_summary_email(
     if not settings.is_mailtrap_configured:
         missing_fields = ", ".join(settings.missing_mailtrap_fields)
         raise NotificationConfigurationError(
-            f"La configuracion de Mailtrap esta incompleta. Faltan: {missing_fields}."
+            "La configuracion de Mailtrap esta incompleta para modo "
+            f"{settings.mailtrap_delivery_mode}. Faltan: {missing_fields}. "
+            f"{settings.mailtrap_configuration_hint}"
         )
 
-    client = mt.MailtrapClient(
-        token=settings.mailtrap_api_token,
-        sandbox=settings.mailtrap_use_sandbox,
-        inbox_id=settings.mailtrap_inbox_id or None,
-    )
+    _validate_sender_email_configuration(settings)
+
+    client_kwargs = {
+        "token": settings.mailtrap_api_token,
+        "sandbox": settings.mailtrap_use_sandbox,
+    }
+    if settings.mailtrap_use_sandbox:
+        client_kwargs["inbox_id"] = settings.mailtrap_inbox_id
+
+    client = mt.MailtrapClient(**client_kwargs)
 
     mail = mt.Mail(
         sender=mt.Address(
@@ -179,11 +213,36 @@ def send_simulation_summary_email(
         html=_build_html_summary(request),
     )
 
-    response = client.send(mail)
+    try:
+        response = client.send(mail)
+    except mt.AuthorizationError as error:
+        provider_detail = "; ".join(error.errors)
+        raise NotificationDeliveryError(
+            "Mailtrap rechazo la autenticacion del envio. Verifica que el token "
+            f"pertenezca a Email Sending y no a Sandbox. Detalle: {provider_detail}"
+        ) from error
+    except mt.APIError as error:
+        provider_detail = "; ".join(error.errors)
+        raise NotificationDeliveryError(
+            f"Mailtrap rechazo el envio: {provider_detail}"
+        ) from error
+    except mt.ClientConfigurationError as error:
+        raise NotificationDeliveryError(
+            f"La configuracion del cliente Mailtrap es invalida: {error}"
+        ) from error
+    except mt.MailtrapError as error:
+        raise NotificationDeliveryError(
+            f"Mailtrap devolvio un error al enviar el correo: {error}"
+        ) from error
+
     provider_response = _normalize_provider_response(response)
 
     return SimulationNotificationResponse(
-        message="Notificacion enviada correctamente.",
+        message=(
+            "Notificacion enviada correctamente al destinatario indicado."
+            if not settings.mailtrap_use_sandbox
+            else "Notificacion enviada correctamente al inbox sandbox configurado."
+        ),
         sandbox=settings.mailtrap_use_sandbox,
         provider_response=provider_response,
     )
